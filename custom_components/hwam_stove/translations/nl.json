@@ -23,6 +23,9 @@
   },
   "entity": {
     "binary_sensor": {
+      "door_status": {
+        "name": "Deur"
+      },
       "refill_alarm": {
         "name": "Bijvullen nodig",
         "state": {

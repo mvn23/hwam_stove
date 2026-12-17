@@ -57,17 +57,17 @@
       "safety_alarms": {
         "name": "Sicherheit"
       },
-      "safety_alarms_valve_fault": {
-        "name": "Status Klappe(n)"
+      "safety_alarms_valve_n_fault": {
+        "name": "Status Klappe {valve_number}"
       },
       "safety_alarms_bad_configuration": {
         "name": "Konfiguration"
       },
-      "safety_alarms_valve_disconnect": {
-        "name": "Verbindung Klappe(n)"
+      "safety_alarms_valve_n_disconnect": {
+        "name": "Verbindung Klappe {valve_number}"
       },
-      "safety_alarms_valve_calibration_error": {
-        "name": "Kalibrierstatus Klappe(n)"
+      "safety_alarms_valve_n_calibration_error": {
+        "name": "Kalibrierstatus Klappe {valve_number}"
       },
       "safety_alarms_stove_overheat": {
         "name": "Überhitzung"

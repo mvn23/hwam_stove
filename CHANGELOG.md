@@ -1,5 +1,10 @@
 # Changelog
 
+## master
+
+- Configuration.yaml support dropped
+- Split valve safety alarms into 1 entity per valve (BREAKING)
+
 ## 1.0.0b2
 
 - Add german translation (thanks @UDicke) (#46)

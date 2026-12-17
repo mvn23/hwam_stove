@@ -5,17 +5,18 @@ For more details about this platform, please refer to the documentation at
 https://github.com/mvn23/hwam_stove
 """
 
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 import logging
-from typing import Any, Callable
+from typing import Any
 
 from homeassistant.components.number import NumberEntity, NumberEntityDescription
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from pystove import pystove
+from pystove import Stove
+import pystove.const as sc
 
 from .const import DATA_STOVES, DOMAIN, StoveDeviceIdentifier
 from .entity import HWAMStoveCoordinatorEntity, HWAMStoveEntityDescription
@@ -28,13 +29,13 @@ class HWAMStoveNumberEntityDescription(
 ):
     """Describes a hwam_stove number entity."""
 
-    set_func: Callable[[pystove.Stove, float], Awaitable[bool]]
+    set_func: Callable[[Stove, float], Awaitable[bool]]
     state_func: Callable[[Any], float] = float
 
 
 NUMBER_DESCRIPTIONS = [
     HWAMStoveNumberEntityDescription(
-        key=pystove.DATA_BURN_LEVEL,
+        key=sc.DATA_BURN_LEVEL,
         translation_key="burn_level",
         device_identifier=StoveDeviceIdentifier.STOVE,
         set_func=lambda stove, value: stove.set_burn_level(int(value)),

@@ -5,11 +5,11 @@ For more details about this platform, please refer to the documentation at
 https://github.com/mvn23/hwam_stove
 """
 
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import time
 import logging
-from typing import Any, Callable
+from typing import Any
 
 from homeassistant.components.time import TimeEntity, TimeEntityDescription
 from homeassistant.config_entries import ConfigEntry
@@ -17,7 +17,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from pystove import pystove
+import pystove.const as sc
 
 from .const import DATA_STOVES, DOMAIN, StoveDeviceIdentifier
 from .coordinator import StoveCoordinator
@@ -36,21 +36,21 @@ class HWAMStoveTimeEntityDescription(
 
 TIME_DESCRIPTIONS = [
     HWAMStoveTimeEntityDescription(
-        key=pystove.DATA_NIGHT_BEGIN_TIME,
+        key=sc.DATA_NIGHT_BEGIN_TIME,
         translation_key="night_begin_time",
         device_identifier=StoveDeviceIdentifier.STOVE,
         set_func=lambda hub, time: hub.stove.set_night_lowering_hours(
-            end=hub.data.get(pystove.DATA_NIGHT_END_TIME),
+            end=hub.data.get(sc.DATA_NIGHT_END_TIME),
             start=time,
         ),
     ),
     HWAMStoveTimeEntityDescription(
-        key=pystove.DATA_NIGHT_END_TIME,
+        key=sc.DATA_NIGHT_END_TIME,
         translation_key="night_end_time",
         device_identifier=StoveDeviceIdentifier.STOVE,
         set_func=lambda hub, time: hub.stove.set_night_lowering_hours(
             end=time,
-            start=hub.data.get(pystove.DATA_NIGHT_BEGIN_TIME),
+            start=hub.data.get(sc.DATA_NIGHT_BEGIN_TIME),
         ),
     ),
 ]

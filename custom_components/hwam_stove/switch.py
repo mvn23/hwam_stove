@@ -5,10 +5,10 @@ For more details about this platform, please refer to the documentation at
 https://github.com/mvn23/hwam_stove
 """
 
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 import logging
-from typing import Any, Callable
+from typing import Any
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
 from homeassistant.config_entries import ConfigEntry
@@ -16,7 +16,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from pystove import pystove
+import pystove.const as sc
 
 from .const import DATA_STOVES, DOMAIN, StoveDeviceIdentifier
 from .coordinator import StoveCoordinator
@@ -37,16 +37,16 @@ class HWAMStoveSwitchEntityDescription(
 
 SWITCH_DESCRIPTIONS = [
     HWAMStoveSwitchEntityDescription(
-        key=pystove.DATA_NIGHT_LOWERING,
+        key=sc.DATA_NIGHT_LOWERING,
         translation_key="night_lowering",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        state_func=lambda x: bool(x != pystove.NIGHT_LOWERING_STATES[0]),
+        state_func=lambda x: bool(x != sc.NightLoweringState.DISABLED),
         turn_off_func=lambda hub: hub.stove.set_night_lowering(False),
         turn_on_func=lambda hub: hub.stove.set_night_lowering(True),
         icon="mdi:theme-light-dark",
     ),
     HWAMStoveSwitchEntityDescription(
-        key=pystove.DATA_REMOTE_REFILL_ALARM,
+        key=sc.DATA_REMOTE_REFILL_ALARM,
         translation_key="remote_refill_alarm",
         device_identifier=StoveDeviceIdentifier.REMOTE,
         turn_off_func=lambda hub: hub.stove.set_remote_refill_alarm(False),

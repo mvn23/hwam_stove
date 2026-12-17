@@ -57,17 +57,17 @@
       "safety_alarms": {
         "name": "Veiligheid"
       },
-      "safety_alarms_valve_fault": {
-        "name": "Kleppen"
+      "safety_alarms_valve_n_fault": {
+        "name": "Klep {valve_number}"
       },
       "safety_alarms_bad_configuration": {
         "name": "Configuratie"
       },
-      "safety_alarms_valve_disconnect": {
-        "name": "Klep niet verbonden"
+      "safety_alarms_valve_n_disconnect": {
+        "name": "Klep {valve_number} verbinding"
       },
-      "safety_alarms_valve_calibration_error": {
-        "name": "Klepkalibratie"
+      "safety_alarms_valve_n_calibration_error": {
+        "name": "Klep {valve_number} kalibratie"
       },
       "safety_alarms_stove_overheat": {
         "name": "Oververhitting"

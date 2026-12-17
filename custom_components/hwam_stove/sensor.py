@@ -5,11 +5,11 @@ For more details about this platform, please refer to the documentation at
 https://github.com/mvn23/hwam_stove
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 import logging
-from typing import Callable
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -27,7 +27,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt
 
-from pystove import pystove
+import pystove.const as sc
 
 from .const import DATA_STOVES, DOMAIN, StoveDeviceIdentifier
 from .entity import HWAMStoveCoordinatorEntity, HWAMStoveEntityDescription
@@ -45,63 +45,46 @@ class HWAMStoveSensorEntityDescription(
     ] = lambda data, key: data[key]
 
 
-NIGHT_LOWERING_STATES_LOOKUP = dict(
-    zip(
-        pystove.NIGHT_LOWERING_STATES,
-        [
-            "disabled",
-            "init",
-            "on_day",
-            "on_night",
-            "on_manual_night",
-        ],
-    )
-)
+NIGHT_LOWERING_STATES_LOOKUP = {
+    sc.NightLoweringState.DISABLED: "disabled",
+    sc.NightLoweringState.INIT: "init",
+    sc.NightLoweringState.DAY: "on_day",
+    sc.NightLoweringState.NIGHT: "on_night",
+    sc.NightLoweringState.MANUAL_NIGHT: "on_manual_night",
+}
 
-OPERATION_MODES_LOOKUP = dict(
-    zip(
-        pystove.OPERATION_MODES,
-        [
-            "init",
-            "self_test",
-            "normal",
-            "temperature_fault",
-            "o2_fault",
-            "calibration",
-            "safety",
-            "manual",
-            "motor_test",
-            "slow_combustion",
-            "low_voltage",
-        ],
-    )
-)
+OPERATION_MODES_LOOKUP = {
+    sc.OperationMode.INIT: "init",
+    sc.OperationMode.SELF_TEST: "self_test",
+    sc.OperationMode.NORMAL: "normal",
+    sc.OperationMode.TEMPERATURE_FAULT: "temperature_fault",
+    sc.OperationMode.O2_FAULT: "o2_fault",
+    sc.OperationMode.CALIBRATION: "calibration",
+    sc.OperationMode.SAFETY: "safety",
+    sc.OperationMode.MANUAL: "manual",
+    sc.OperationMode.MOTOR_TEST: "motor_test",
+    sc.OperationMode.SLOW_COMBUSTION: "slow_combustion",
+    sc.OperationMode.LOW_VOLTAGE: "low_voltage",
+}
 
-PHASE_LOOKUP = dict(
-    zip(
-        pystove.PHASE,
-        [
-            "ignition",
-            "burn",
-            "burn",
-            "burn",
-            "glow",
-            "standby",
-        ],
-    )
-)
+PHASE_LOOKUP = {
+    sc.BurnPhase.IGNITION: "ignition",
+    sc.BurnPhase.BURN: "burn",
+    sc.BurnPhase.GLOW: "glow",
+    sc.BurnPhase.STANDBY: "standby",
+}
 
 
 SENSOR_DESCRIPTIONS = [
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_ALGORITHM,
+        key=sc.DATA_ALGORITHM,
         translation_key="algorithm",
         device_identifier=StoveDeviceIdentifier.STOVE,
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:function-variant",
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_MESSAGE_ID,
+        key=sc.DATA_MESSAGE_ID,
         translation_key="message_id",
         device_identifier=StoveDeviceIdentifier.STOVE,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -109,7 +92,7 @@ SENSOR_DESCRIPTIONS = [
         entity_registry_enabled_default=False,
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_NEW_FIREWOOD_ESTIMATE,
+        key=sc.DATA_NEW_FIREWOOD_ESTIMATE,
         translation_key="new_firewood_estimate",
         device_identifier=StoveDeviceIdentifier.STOVE,
         device_class=SensorDeviceClass.TIMESTAMP,
@@ -117,13 +100,13 @@ SENSOR_DESCRIPTIONS = [
             datetime.combine(
                 data[key].date(), data[key].time(), dt.get_default_time_zone()
             )
-            if data[pystove.DATA_PHASE] == pystove.PHASE[4]
+            if data[sc.DATA_PHASE] == sc.BurnPhase.GLOW
             else None
         ),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_NIGHT_LOWERING,
+        key=sc.DATA_NIGHT_LOWERING,
         translation_key="night_lowering",
         device_identifier=StoveDeviceIdentifier.STOVE,
         device_class=SensorDeviceClass.ENUM,
@@ -133,7 +116,7 @@ SENSOR_DESCRIPTIONS = [
         icon="mdi:theme-light-dark",
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_OPERATION_MODE,
+        key=sc.DATA_OPERATION_MODE,
         translation_key="operation_mode",
         device_identifier=StoveDeviceIdentifier.STOVE,
         device_class=SensorDeviceClass.ENUM,
@@ -143,7 +126,7 @@ SENSOR_DESCRIPTIONS = [
         icon="mdi:cogs",
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_OXYGEN_LEVEL,
+        key=sc.DATA_OXYGEN_LEVEL,
         translation_key="oxygen_level",
         device_identifier=StoveDeviceIdentifier.STOVE,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -151,7 +134,7 @@ SENSOR_DESCRIPTIONS = [
         icon="mdi:percent",
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_PHASE,
+        key=sc.DATA_PHASE,
         translation_key="phase",
         device_identifier=StoveDeviceIdentifier.STOVE,
         device_class=SensorDeviceClass.ENUM,
@@ -161,14 +144,14 @@ SENSOR_DESCRIPTIONS = [
         icon="mdi:progress-star-four-points",
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_ROOM_TEMPERATURE,
+        key=sc.DATA_ROOM_TEMPERATURE,
         translation_key="room_temperature",
         device_identifier=StoveDeviceIdentifier.REMOTE,
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_STOVE_TEMPERATURE,
+        key=sc.DATA_STOVE_TEMPERATURE,
         translation_key="stove_temperature",
         device_identifier=StoveDeviceIdentifier.STOVE,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -176,7 +159,7 @@ SENSOR_DESCRIPTIONS = [
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_TIME_SINCE_REMOTE_MSG,
+        key=sc.DATA_TIME_SINCE_REMOTE_MSG,
         translation_key="time_since_remote_message",
         device_identifier=StoveDeviceIdentifier.STOVE,
         device_class=SensorDeviceClass.DURATION,
@@ -186,7 +169,7 @@ SENSOR_DESCRIPTIONS = [
         suggested_display_precision=2,
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_TIME_TO_NEW_FIREWOOD,
+        key=sc.DATA_TIME_TO_NEW_FIREWOOD,
         translation_key="time_to_new_firewood",
         device_identifier=StoveDeviceIdentifier.STOVE,
         device_class=SensorDeviceClass.DURATION,
@@ -197,7 +180,7 @@ SENSOR_DESCRIPTIONS = [
         suggested_display_precision=2,
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_VALVE1_POSITION,
+        key=sc.DATA_VALVE1_POSITION,
         translation_key="valve_1_position",
         device_identifier=StoveDeviceIdentifier.STOVE,
         native_unit_of_measurement=PERCENTAGE,
@@ -205,7 +188,7 @@ SENSOR_DESCRIPTIONS = [
         icon="mdi:valve",
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_VALVE2_POSITION,
+        key=sc.DATA_VALVE2_POSITION,
         translation_key="valve_2_position",
         device_identifier=StoveDeviceIdentifier.STOVE,
         native_unit_of_measurement=PERCENTAGE,
@@ -213,7 +196,7 @@ SENSOR_DESCRIPTIONS = [
         icon="mdi:valve",
     ),
     HWAMStoveSensorEntityDescription(
-        key=pystove.DATA_VALVE3_POSITION,
+        key=sc.DATA_VALVE3_POSITION,
         translation_key="valve_3_position",
         device_identifier=StoveDeviceIdentifier.STOVE,
         native_unit_of_measurement=PERCENTAGE,

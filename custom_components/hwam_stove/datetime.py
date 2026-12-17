@@ -5,11 +5,11 @@ For more details about this platform, please refer to the documentation at
 https://github.com/mvn23/hwam_stove
 """
 
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime
 import logging
-from typing import Any, Callable
+from typing import Any
 
 from homeassistant.components.datetime import DateTimeEntity, DateTimeEntityDescription
 from homeassistant.config_entries import ConfigEntry
@@ -18,7 +18,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util.dt import get_default_time_zone
 
-from pystove import pystove
+import pystove.const as sc
 
 from .const import DATA_STOVES, DOMAIN, StoveDeviceIdentifier
 from .coordinator import StoveCoordinator
@@ -37,7 +37,7 @@ class HWAMStoveDateTimeEntityDescription(
 
 TIME_DESCRIPTIONS = [
     HWAMStoveDateTimeEntityDescription(
-        key=pystove.DATA_DATE_TIME,
+        key=sc.DATA_DATE_TIME,
         translation_key="date_and_time",
         device_identifier=StoveDeviceIdentifier.STOVE,
         set_func=lambda hub, date_time: hub.stove.set_time(date_time),

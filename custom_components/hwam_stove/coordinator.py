@@ -10,7 +10,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from pystove import pystove
+from pystove import Stove
+import pystove.const as sc
 
 from .const import DOMAIN, StoveDeviceIdentifier
 
@@ -25,7 +26,7 @@ class StoveCoordinator(DataUpdateCoordinator):
     def __init__(
         self,
         hass: HomeAssistant,
-        stove: pystove.Stove,
+        stove: Stove,
         config_entry: ConfigEntry,
     ) -> None:
         """Initialize the coordinator."""
@@ -65,17 +66,17 @@ class StoveCoordinator(DataUpdateCoordinator):
             raise UpdateFailed("Got empty response")
 
         self.update_interval = timedelta(
-            seconds=10 if data[pystove.DATA_PHASE] != pystove.PHASE[5] else 60
+            seconds=10 if data[sc.DATA_PHASE] != sc.BurnPhase.STANDBY else 60
         )
 
         dev_reg = dr.async_get(self.hass)
         dev_reg.async_update_device(
             self.stove_device_entry.id,
             model=self.stove.series,
-            sw_version=data.get(pystove.DATA_FIRMWARE_VERSION),
+            sw_version=data.get(sc.DATA_FIRMWARE_VERSION),
         )
         dev_reg.async_update_device(
             self.remote_device_entry.id,
-            sw_version=data.get(pystove.DATA_REMOTE_VERSION),
+            sw_version=data.get(sc.DATA_REMOTE_VERSION),
         )
         return data

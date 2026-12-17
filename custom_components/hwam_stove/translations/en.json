@@ -57,17 +57,17 @@
       "safety_alarms": {
         "name": "Safety"
       },
-      "safety_alarms_valve_fault": {
-        "name": "Valves"
+      "safety_alarms_valve_n_fault": {
+        "name": "Valve {valve_number}"
       },
       "safety_alarms_bad_configuration": {
         "name": "Configuration"
       },
-      "safety_alarms_valve_disconnect": {
-        "name": "Valve disconnected"
+      "safety_alarms_valve_n_disconnect": {
+        "name": "Valve {valve_number} connection"
       },
-      "safety_alarms_valve_calibration_error": {
-        "name": "Valve calibration"
+      "safety_alarms_valve_n_calibration_error": {
+        "name": "Valve {valve_number} calibration"
       },
       "safety_alarms_stove_overheat": {
         "name": "Overheat"
@@ -192,9 +192,16 @@
     }
   },
   "issues": {
-    "deprecated_import_from_configuration_yaml": {
-      "title": "Deprecated configuration",
-      "description": "Configuration of the HWAM Smart Stove integration through configuration.yaml is deprecated. Your configuration has been migrated to config entries. Please remove any HWAM Smart Stove configuration from your configuration.yaml."
+    "obsolete_entities": {
+      "title": "Obsolete entities detected",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Obsolete entities detected",
+            "description": "The following entities have been replaced by valve-specific entities and will be removed:\n\n{entities}\n\nPlease update your configuration (dashboards, automations, etc.) accordingly."
+          }
+        }
+      }
     }
   }
 }

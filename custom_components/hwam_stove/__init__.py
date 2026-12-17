@@ -1,5 +1,4 @@
-"""
-Support for Hwam SmartControl stoves.
+"""Support for Hwam SmartControl stoves.
 
 For more details about this component, please refer to the documentation at
 https://github.com/mvn23/hwam_stove
@@ -8,36 +7,16 @@ https://github.com/mvn23/hwam_stove
 from asyncio import CancelledError
 import logging
 
-from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry, ConfigEntryNotReady
-from homeassistant.const import CONF_HOST, CONF_MONITORED_VARIABLES, CONF_NAME, Platform
+from homeassistant.config_entries import ConfigEntry, ConfigEntryNotReady
+from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import config_validation as cv, issue_registry as ir
-from homeassistant.helpers.typing import ConfigType
-import voluptuous as vol
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 
 from pystove import Stove
+from pystove.const import DATA_SAFETY_ALARMS
 
 from .const import DATA_STOVES, DOMAIN
 from .coordinator import StoveCoordinator
-
-CONFIG_SCHEMA = vol.Schema(
-    {
-        DOMAIN: vol.Schema(
-            {
-                cv.string: vol.Schema(
-                    {
-                        vol.Required(CONF_HOST): cv.string,
-                        vol.Optional(CONF_NAME): cv.string,
-                        vol.Optional(CONF_MONITORED_VARIABLES, default=[]): vol.All(
-                            cv.ensure_list, [cv.string]
-                        ),
-                    }
-                ),
-            },
-        ),
-    },
-    extra=vol.ALLOW_EXTRA,
-)
 
 PLATFORMS = [
     Platform.BINARY_SENSOR,
@@ -62,6 +41,39 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     except (CancelledError, TimeoutError) as e:
         raise ConfigEntryNotReady() from e
 
+    ent_reg = er.async_get(hass)
+    entities_to_be_removed = []
+    for entity_unique_id in (
+        f"{config_entry.entry_id}-{DATA_SAFETY_ALARMS}_valve_fault",
+        f"{config_entry.entry_id}-{DATA_SAFETY_ALARMS}_valve_disconnect",
+        f"{config_entry.entry_id}-{DATA_SAFETY_ALARMS}_valve_calibration_error",
+    ):
+        entity_id = ent_reg.async_get_entity_id(
+            Platform.BINARY_SENSOR, DOMAIN, entity_unique_id
+        )
+        ent = ent_reg.async_get(entity_id)
+        if ent is not None:
+            if ent.disabled:
+                ent_reg.async_remove(ent.entity_id)
+            else:
+                entities_to_be_removed.append(ent)
+
+    if entities_to_be_removed:
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            "obsolete_entities",
+            config_entry_id=config_entry.entry_id,
+            is_fixable=True,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="obsolete_entities",
+            translation_placeholders={
+                "entities": "\n\t- "
+                + "\n\t- ".join([ent.entity_id for ent in entities_to_be_removed])
+            },
+            data=entities_to_be_removed,
+        )
+
     stove_hub = StoveCoordinator(hass, stove, config_entry)
     hass.data[DOMAIN][DATA_STOVES][config_entry.entry_id] = stove_hub
 
@@ -69,31 +81,6 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
 
     await hass.config_entries.async_forward_entry_setups(config_entry, PLATFORMS)
 
-    return True
-
-
-async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Set up the HWAM Stove component."""
-    if DOMAIN in config:
-        ir.async_create_issue(
-            hass,
-            DOMAIN,
-            "deprecated_import_from_configuration_yaml",
-            is_fixable=False,
-            is_persistent=False,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key="deprecated_import_from_configuration_yaml",
-        )
-    if not hass.config_entries.async_entries(DOMAIN) and DOMAIN in config:
-        conf = config[DOMAIN]
-        for device_id, device_config in conf.items():
-            device_config[CONF_NAME] = device_id
-
-            hass.async_create_task(
-                hass.config_entries.flow.async_init(
-                    DOMAIN, context={"source": SOURCE_IMPORT}, data=device_config
-                )
-            )
     return True
 
 

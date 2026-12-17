@@ -1,14 +1,13 @@
-"""
-Support for HWAM Stove buttons.
+"""Support for HWAM Stove buttons.
 
 For more details about this platform, please refer to the documentation at
 https://github.com/mvn23/hwam_stove
 """
 
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 import logging
-from typing import Any, Callable
+from typing import Any
 
 from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
 from homeassistant.config_entries import ConfigEntry
@@ -16,7 +15,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from pystove import pystove
+from pystove import Stove
 
 from .const import DATA_STOVES, DOMAIN, StoveDeviceIdentifier
 from .entity import HWAMStoveBaseEntity, HWAMStoveEntityDescription
@@ -29,7 +28,7 @@ class HWAMStoveButtonEntityDescription(
 ):
     """Describes a hwam_stove button entity."""
 
-    press_func: Callable[[pystove.Stove], Awaitable[Any]]
+    press_func: Callable[[Stove], Awaitable[Any]]
 
 
 BUTTON_DESCRIPTIONS = [

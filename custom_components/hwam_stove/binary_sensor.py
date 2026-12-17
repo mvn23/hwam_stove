@@ -1,5 +1,4 @@
-"""
-Support for HWAM Stove binary sensors.
+"""Support for HWAM Stove binary sensors.
 
 For more details about this platform, please refer to the documentation at
 https://github.com/mvn23/hwam_stove
@@ -18,7 +17,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from pystove import pystove
+import pystove.const as sc
 
 from .const import DATA_STOVES, DOMAIN, StoveDeviceIdentifier
 from .entity import HWAMStoveCoordinatorEntity, HWAMStoveEntityDescription
@@ -33,178 +32,240 @@ class HWAMStoveBinarySensorEntityDescription(
 
 
 @dataclass(frozen=True, kw_only=True)
-class HWAMStoveBinarySensorListEntityDescription(
+class HWAMStoveBinarySensorFlagEntityDescription(
     HWAMStoveBinarySensorEntityDescription,
 ):
-    """Describes a hwam_stove binary_sensor entity
-    where the state source is a list element."""
+    """Describes a hwam_stove binary_sensor entity derived from an alarm flag."""
 
     value_source_key: str
-    alarm_str: str | None
+    alarm_flag: sc.SafetyAlarm | sc.MaintenanceAlarm | None
 
 
 BINARY_SENSOR_DESCRIPTIONS = [
     HWAMStoveBinarySensorEntityDescription(
-        key=pystove.DATA_REFILL_ALARM,
+        key=sc.DATA_REFILL_ALARM,
         translation_key="refill_alarm",
         device_identifier=StoveDeviceIdentifier.STOVE,
         icon="mdi:bell-ring",
     ),
 ]
 
-BINARY_SENSOR_LIST_DESCRIPTIONS = [
+BINARY_SENSOR_FLAG_DESCRIPTIONS = [
     # General (any) maintenance alarm
-    HWAMStoveBinarySensorListEntityDescription(
-        key=pystove.DATA_MAINTENANCE_ALARMS,
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=sc.DATA_MAINTENANCE_ALARMS,
         translation_key="maintenance_alarms",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_MAINTENANCE_ALARMS,
+        value_source_key=sc.DATA_MAINTENANCE_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=None,
+        alarm_flag=None,
     ),
     # Stove Backup Battery Low
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_MAINTENANCE_ALARMS}_backup_battery_low",
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_MAINTENANCE_ALARMS}_backup_battery_low",
         translation_key="maintenance_alarms_backup_battery_low",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_MAINTENANCE_ALARMS,
+        value_source_key=sc.DATA_MAINTENANCE_ALARMS,
         device_class=BinarySensorDeviceClass.BATTERY,
-        alarm_str=pystove.MAINTENANCE_ALARMS[0],
+        alarm_flag=sc.MaintenanceAlarm.BACKUP_BATTERY_LOW,
     ),
     # O2 Sensor Fault
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_MAINTENANCE_ALARMS}_o2_sensor_fault",
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_MAINTENANCE_ALARMS}_o2_sensor_fault",
         translation_key="maintenance_alarms_o2_sensor_fault",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_MAINTENANCE_ALARMS,
+        value_source_key=sc.DATA_MAINTENANCE_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=pystove.MAINTENANCE_ALARMS[1],
+        alarm_flag=sc.MaintenanceAlarm.O2_SENSOR_FAULT,
     ),
     # O2 Sensor Offset
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_MAINTENANCE_ALARMS}_o2_sensor_offset",
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_MAINTENANCE_ALARMS}_o2_sensor_offset",
         translation_key="maintenance_alarms_o2_sensor_offset",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_MAINTENANCE_ALARMS,
+        value_source_key=sc.DATA_MAINTENANCE_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=pystove.MAINTENANCE_ALARMS[2],
+        alarm_flag=sc.MaintenanceAlarm.O2_SENSOR_OFFSET,
     ),
     # Stove Temperature Sensor Fault
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_MAINTENANCE_ALARMS}_stove_temp_sensor_fault",
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_MAINTENANCE_ALARMS}_stove_temp_sensor_fault",
         translation_key="maintenance_alarms_stove_temp_sensor_fault",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_MAINTENANCE_ALARMS,
+        value_source_key=sc.DATA_MAINTENANCE_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=pystove.MAINTENANCE_ALARMS[3],
+        alarm_flag=sc.MaintenanceAlarm.STOVE_TEMP_SENSOR_FAULT,
     ),
     # Room Temperature Sensor Fault
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_MAINTENANCE_ALARMS}_room_temp_sensor_fault",
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_MAINTENANCE_ALARMS}_room_temp_sensor_fault",
         translation_key="maintenance_alarms_room_temp_sensor_fault",
         device_identifier=StoveDeviceIdentifier.REMOTE,
-        value_source_key=pystove.DATA_MAINTENANCE_ALARMS,
+        value_source_key=sc.DATA_MAINTENANCE_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=pystove.MAINTENANCE_ALARMS[4],
+        alarm_flag=sc.MaintenanceAlarm.ROOM_TEMP_SENSOR_FAULT,
     ),
     # Communication Fault
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_MAINTENANCE_ALARMS}_communication_fault",
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_MAINTENANCE_ALARMS}_communication_fault",
         translation_key="maintenance_alarms_communication_fault",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_MAINTENANCE_ALARMS,
+        value_source_key=sc.DATA_MAINTENANCE_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=pystove.MAINTENANCE_ALARMS[5],
+        alarm_flag=sc.MaintenanceAlarm.COMM_FAULT,
     ),
     # Room Temperature Sensor Battery Low
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_MAINTENANCE_ALARMS}_room_temp_sensor_battery_low",
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_MAINTENANCE_ALARMS}_room_temp_sensor_battery_low",
         translation_key="maintenance_alarms_room_temp_sensor_battery_low",
         device_identifier=StoveDeviceIdentifier.REMOTE,
-        value_source_key=pystove.DATA_MAINTENANCE_ALARMS,
+        value_source_key=sc.DATA_MAINTENANCE_ALARMS,
         device_class=BinarySensorDeviceClass.BATTERY,
-        alarm_str=pystove.MAINTENANCE_ALARMS[6],
+        alarm_flag=sc.MaintenanceAlarm.ROOM_TEMP_SENSOR_BATTERY_LOW,
     ),
     # General (any) safety alarm
-    HWAMStoveBinarySensorListEntityDescription(
-        key=pystove.DATA_SAFETY_ALARMS,
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=sc.DATA_SAFETY_ALARMS,
         translation_key="safety_alarms",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_SAFETY_ALARMS,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=None,
+        alarm_flag=None,
     ),
-    # Valve Fault, same as [1] and [2].
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_SAFETY_ALARMS}_valve_fault",
-        translation_key="safety_alarms_valve_fault",
+    # Valve 1 Fault
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_valve_1_fault",
+        translation_key="safety_alarms_valve_n_fault",
+        translation_placeholders={"valve_number": "1"},
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_SAFETY_ALARMS,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=pystove.SAFETY_ALARMS[0],
+        alarm_flag=sc.SafetyAlarm.VALVE_1_FAULT,
+    ),
+    # Valve 2 Fault
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_valve_2_fault",
+        translation_key="safety_alarms_valve_n_fault",
+        translation_placeholders={"valve_number": "2"},
+        device_identifier=StoveDeviceIdentifier.STOVE,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        alarm_flag=sc.SafetyAlarm.VALVE_2_FAULT,
+    ),
+    # Valve 3 Fault
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_valve_3_fault",
+        translation_key="safety_alarms_valve_n_fault",
+        translation_placeholders={"valve_number": "3"},
+        device_identifier=StoveDeviceIdentifier.STOVE,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        alarm_flag=sc.SafetyAlarm.VALVE_3_FAULT,
     ),
     # Bad Configuration
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_SAFETY_ALARMS}_bad_configuration",
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_bad_configuration",
         translation_key="safety_alarms_bad_configuration",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_SAFETY_ALARMS,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=pystove.SAFETY_ALARMS[3],
+        alarm_flag=sc.SafetyAlarm.BAD_CONFIGURATION,
     ),
-    # Valve Disconnect, same as [5] and [6]
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_SAFETY_ALARMS}_valve_disconnect",
-        translation_key="safety_alarms_valve_disconnect",
+    # Valve 1 Disconnect
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_valve_1_disconnect",
+        translation_key="safety_alarms_valve_n_disconnect",
+        translation_placeholders={"valve_number": "1"},
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_SAFETY_ALARMS,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=pystove.SAFETY_ALARMS[4],
+        alarm_flag=sc.SafetyAlarm.VALVE_1_DISCONNECTED,
     ),
-    # Valve Calibration Error, same as [8] and [9]
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_SAFETY_ALARMS}_valve_calibration_error",
-        translation_key="safety_alarms_valve_calibration_error",
+    # Valve 2 Disconnect
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_valve_2_disconnect",
+        translation_key="safety_alarms_valve_n_disconnect",
+        translation_placeholders={"valve_number": "2"},
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_SAFETY_ALARMS,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=pystove.SAFETY_ALARMS[7],
+        alarm_flag=sc.SafetyAlarm.VALVE_2_DISCONNECTED,
+    ),
+    # Valve 3 Disconnect
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_valve_3_disconnect",
+        translation_key="safety_alarms_valve_n_disconnect",
+        translation_placeholders={"valve_number": "3"},
+        device_identifier=StoveDeviceIdentifier.STOVE,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        alarm_flag=sc.SafetyAlarm.VALVE_3_DISCONNECTED,
+    ),
+    # Valve 1 Calibration Error
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_valve_1_calibration_error",
+        translation_key="safety_alarms_valve_n_calibration_error",
+        translation_placeholders={"valve_number": "1"},
+        device_identifier=StoveDeviceIdentifier.STOVE,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        alarm_flag=sc.SafetyAlarm.VALVE_1_CALIBRATION_ERROR,
+    ),
+    # Valve 2 Calibration Error
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_valve_2_calibration_error",
+        translation_key="safety_alarms_valve_n_calibration_error",
+        translation_placeholders={"valve_number": "2"},
+        device_identifier=StoveDeviceIdentifier.STOVE,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        alarm_flag=sc.SafetyAlarm.VALVE_2_CALIBRATION_ERROR,
+    ),
+    # Valve 3 Calibration Error
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_valve_3_calibration_error",
+        translation_key="safety_alarms_valve_n_calibration_error",
+        translation_placeholders={"valve_number": "3"},
+        device_identifier=StoveDeviceIdentifier.STOVE,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        alarm_flag=sc.SafetyAlarm.VALVE_3_CALIBRATION_ERROR,
     ),
     # Overheating
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_SAFETY_ALARMS}_stove_overheat",
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_stove_overheat",
         translation_key="safety_alarms_stove_overheat",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_SAFETY_ALARMS,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
         device_class=BinarySensorDeviceClass.HEAT,
-        alarm_str=pystove.SAFETY_ALARMS[10],
+        alarm_flag=sc.SafetyAlarm.CHIMNEY_OVERHEAT,
     ),
     # Door Open Too Long
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_SAFETY_ALARMS}_door_open_too_long",
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_door_open_too_long",
         translation_key="safety_alarms_door_open_too_long",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_SAFETY_ALARMS,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
         device_class=BinarySensorDeviceClass.DOOR,
-        alarm_str=pystove.SAFETY_ALARMS[11],
+        alarm_flag=sc.SafetyAlarm.DOOR_OPEN_TOO_LONG,
     ),
     # Manual Safety Alarm
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_SAFETY_ALARMS}_manual_safety_alarm",
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_manual_safety_alarm",
         translation_key="safety_alarms_manual_safety_alarm",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_SAFETY_ALARMS,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=pystove.SAFETY_ALARMS[12],
+        alarm_flag=sc.SafetyAlarm.MANUAL_SAFETY_ALARM,
     ),
     # Stove Sensor Fault
-    HWAMStoveBinarySensorListEntityDescription(
-        key=f"{pystove.DATA_SAFETY_ALARMS}_stove_sensor_fault",
+    HWAMStoveBinarySensorFlagEntityDescription(
+        key=f"{sc.DATA_SAFETY_ALARMS}_stove_sensor_fault",
         translation_key="safety_alarms_stove_sensor_fault",
         device_identifier=StoveDeviceIdentifier.STOVE,
-        value_source_key=pystove.DATA_SAFETY_ALARMS,
+        value_source_key=sc.DATA_SAFETY_ALARMS,
         device_class=BinarySensorDeviceClass.PROBLEM,
-        alarm_str=pystove.SAFETY_ALARMS[13],
+        alarm_flag=sc.SafetyAlarm.STOVE_SENSOR_FAULT,
     ),
 ]
 
@@ -227,7 +288,7 @@ async def async_setup_entry(
     )
     async_add_entities(
         HwamStoveAlarmSensor(stove_hub, entity_description)
-        for entity_description in BINARY_SENSOR_LIST_DESCRIPTIONS
+        for entity_description in BINARY_SENSOR_FLAG_DESCRIPTIONS
     )
 
 
@@ -248,17 +309,17 @@ class HwamStoveAlarmSensor(HWAMStoveCoordinatorEntity, BinarySensorEntity):
     """Representation of a HWAM Stove Alarm binary sensor."""
 
     entity_category = EntityCategory.DIAGNOSTIC
-    entity_description: HWAMStoveBinarySensorListEntityDescription
+    entity_description: HWAMStoveBinarySensorFlagEntityDescription
 
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle status updates from the component."""
         self._attr_is_on = (
             (
-                self.entity_description.alarm_str
+                self.entity_description.alarm_flag
                 in self.coordinator.data[self.entity_description.value_source_key]
             )
-            if self.entity_description.alarm_str is not None
-            else (self.coordinator.data[self.entity_description.value_source_key] != [])
+            if self.entity_description.alarm_flag is not None
+            else (self.coordinator.data[self.entity_description.value_source_key] != 0)
         )
         self.async_write_ha_state()

@@ -1,14 +1,12 @@
 """OpenTherm Gateway config flow."""
 
-from __future__ import annotations
-
 from typing import Any
 
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_HOST, CONF_NAME
-import voluptuous as vol
+import probatio
 
-from pystove import pystove
+from pystove import Stove
 
 from .const import DOMAIN
 
@@ -33,10 +31,8 @@ class HWAMStoveConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
 
             async def test_connection() -> None:
                 """Try to connect to the OpenTherm Gateway."""
-                stove = await pystove.Stove.create(host)
-                status = (
-                    stove.name != pystove.UNKNOWN and stove.stove_ip != pystove.UNKNOWN  # type: ignore[attr-defined]
-                )
+                stove = await Stove.create(host)
+                status = stove.name is not None and stove.stove_ip is not None
                 await stove.destroy()
                 if not status:
                     raise ConnectionError
@@ -71,10 +67,10 @@ class HWAMStoveConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         """Show the config flow form with possible errors."""
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(CONF_NAME): str,
-                    vol.Required(CONF_HOST): str,
+                    probatio.Required(CONF_NAME): str,
+                    probatio.Required(CONF_HOST): str,
                 }
             ),
             errors=errors or {},

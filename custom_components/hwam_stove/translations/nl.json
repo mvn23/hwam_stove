@@ -192,9 +192,16 @@
     }
   },
   "issues": {
-    "deprecated_import_from_configuration_yaml": {
-      "title": "Verouderde configuratie",
-      "description": "Configuratie van de HWAM Smart Stove integratie middels configuration.yaml wordt niet meer ondersteund. Je configuratie is gemigreerd naar config entries. Verwijder alle HWAM Smart Stove instellingen uit je configuration.yaml."
+    "obsolete_entities": {
+      "title": "Verouderde entiteiten gedetecteerd",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Verouderde entiteiten gedetecteerd",
+            "description": "De volgende entiteiten zijn vervangen door entiteit-specifieke entiteiten en zullen worden verwijderd:\n\n{entities}\n\nWerk uw configuratie (dashboards, automatiseringen, enz.) dienovereenkomstig bij."
+          }
+        }
+      }
     }
   }
 }

@@ -48,6 +48,12 @@ BINARY_SENSOR_DESCRIPTIONS = [
         device_identifier=StoveDeviceIdentifier.STOVE,
         icon="mdi:bell-ring",
     ),
+    HWAMStoveBinarySensorEntityDescription(
+        key=sc.DATA_DOOR_OPEN,
+        translation_key="door_status",
+        device_identifier=StoveDeviceIdentifier.STOVE,
+        device_class=BinarySensorDeviceClass.DOOR,
+    ),
 ]
 
 BINARY_SENSOR_FLAG_DESCRIPTIONS = [

@@ -198,7 +198,7 @@
         "step": {
           "confirm": {
             "title": "Verouderde entiteiten gedetecteerd",
-            "description": "De volgende entiteiten zijn vervangen door entiteit-specifieke entiteiten en zullen worden verwijderd:\n\n{entities}\n\nWerk uw configuratie (dashboards, automatiseringen, enz.) dienovereenkomstig bij."
+            "description": "De volgende entiteiten zijn vervangen door klepspecifieke entiteiten en zullen worden verwijderd:\n\n{entities}\n\nWerk uw configuratie (dashboards, automatiseringen, enz.) dienovereenkomstig bij."
           }
         }
       }

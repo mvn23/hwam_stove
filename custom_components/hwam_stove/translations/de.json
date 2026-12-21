@@ -195,9 +195,16 @@
     }
   },
   "issues": {
-    "deprecated_import_from_configuration_yaml": {
-      "title": "Veraltete Konfiguration",
-      "description": "Die Konfiguration der HWAM Smart Stove-Integration über „configuration.yaml“ ist veraltet. Ihre Konfiguration wurde in Konfigurationseinträge migriert. Bitte entfernen Sie alle HWAM Smart Stove-Konfigurationen aus Ihrer configuration.yaml."
+    "obsolete_entities": {
+      "title": "Veraltete Entitäten erkannt",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Veraltete Entitäten erkannt",
+            "description": "Die folgenden Entitäten wurden durch klappenspezifische Entitäten ersetzt und werden entfernt:\n\n{entities}\n\nBitte passe deine Konfiguration (Dashboards, Automatisierungen usw.) entsprechend an."
+          }
+        }
+      }
     }
   }
 }

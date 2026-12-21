@@ -7,6 +7,6 @@
   "dependencies": [],
   "codeowners": [],
   "requirements": [ "pystove==0.4a0" ],
-  "version": "1.0.1b0-pre",
+  "version": "1.0.1b0",
   "iot_class": "local_polling"
 }

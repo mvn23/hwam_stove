@@ -8,14 +8,18 @@ from asyncio import CancelledError
 import logging
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryNotReady
-from homeassistant.const import CONF_HOST, Platform
+from homeassistant.const import CONF_HOST, CONF_ID, Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
 
 from pystove import Stove
 from pystove.const import DATA_SAFETY_ALARMS
 
-from .const import DATA_STOVES, DOMAIN
+from .const import DATA_STOVES, DOMAIN, StoveDeviceIdentifier
 from .coordinator import StoveCoordinator
 
 PLATFORMS = [
@@ -35,6 +39,24 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     """Set up the HWAM Stove component from a config entry."""
     if DOMAIN not in hass.data:
         hass.data[DOMAIN] = {DATA_STOVES: {}}
+
+    # Migrate devices to new identifiers
+    if CONF_ID in config_entry.data:
+        hub_id = config_entry.data[CONF_ID]
+        dev_reg = dr.async_get(hass)
+        for device_identifier in StoveDeviceIdentifier:
+            if (
+                device := dev_reg.async_get_device_by_identifier(
+                    (DOMAIN, f"{hub_id}-{device_identifier}"),
+                    config_entry.entry_id,
+                )
+            ) is not None:
+                dev_reg.async_update_device(
+                    device.id,
+                    new_identifiers={
+                        (DOMAIN, f"{config_entry.entry_id}-{device_identifier}")
+                    },
+                )
 
     try:
         stove = await Stove.create(config_entry.data[CONF_HOST])

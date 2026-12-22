@@ -40,6 +40,8 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     if DOMAIN not in hass.data:
         hass.data[DOMAIN] = {DATA_STOVES: {}}
 
+    ent_reg = er.async_get(hass)
+
     # Migrate devices to new identifiers
     if CONF_ID in config_entry.data:
         hub_id = config_entry.data[CONF_ID]
@@ -54,8 +56,19 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
                 dev_reg.async_update_device(
                     device.id,
                     new_identifiers={
-                        (DOMAIN, f"{config_entry.entry_id}-{device_identifier}")
+                        (DOMAIN, f"{config_entry.entry_id}-{device_identifier}"),
                     },
+                )
+        integration_entities = er.async_entries_for_config_entry(
+            ent_reg, config_entry.entry_id
+        )
+        for entity in integration_entities:
+            if entity.unique_id.startswith(f"{hub_id}-"):
+                ent_reg.async_update_entity(
+                    entity.entity_id,
+                    new_unique_id=entity.unique_id.replace(
+                        hub_id, config_entry.entry_id
+                    ),
                 )
 
     try:
@@ -63,7 +76,6 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     except (CancelledError, TimeoutError) as e:
         raise ConfigEntryNotReady() from e
 
-    ent_reg = er.async_get(hass)
     entities_to_be_removed = []
     for entity_unique_id in (
         f"{config_entry.entry_id}-{DATA_SAFETY_ALARMS}_valve_fault",
